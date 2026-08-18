@@ -1,0 +1,489 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Industrial Equipment Failure &amp; Maintenance Profiler</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <div class="brand">
+                <div class="brand-icon">⚙️</div>
+                <div class="brand-text">
+                    <span class="brand-title">Industrial Equipment Failure &amp; Maintenance Profiler</span>
+                    <span class="brand-subtitle">Machine Learning Predictive Maintenance Prototype</span>
+                </div>
+            </div>
+            <div class="nav-meta">
+                <span class="badge badge-primary">College Case Study</span>
+                <span class="badge badge-secondary">Model: Random Forest</span>
+                <span class="badge badge-info">Threshold: 0.40</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container main-content">
+
+        <!-- Project Overview Card -->
+        <section class="hero-card">
+            <div class="hero-header">
+                <h1>Industrial Equipment Failure &amp; Maintenance Profiler</h1>
+                <p class="hero-desc">
+                    This web prototype uses a trained machine-learning model (<strong>Random Forest Pipeline</strong>) to predict whether industrial equipment is likely to experience a failure based on machine operating parameters.
+                </p>
+            </div>
+            <div class="hero-stats-row">
+                <div class="mini-stat">
+                    <span class="stat-label">Selected Threshold</span>
+                    <span class="stat-value">0.40</span>
+                </div>
+                <div class="mini-stat">
+                    <span class="stat-label">Model Accuracy</span>
+                    <span class="stat-value">98.30%</span>
+                </div>
+                <div class="mini-stat">
+                    <span class="stat-label">ROC-AUC Score</span>
+                    <span class="stat-value">0.9721</span>
+                </div>
+                <div class="mini-stat">
+                    <span class="stat-label">F1-Score</span>
+                    <span class="stat-value">72.58%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Prediction Console: Input Form & Result Card -->
+        <section class="dashboard-grid">
+            
+            <!-- Left Card: Input Form -->
+            <div class="card form-card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-icon">📋</span>
+                        <div>
+                            <h2>Machine Operating Parameters</h2>
+                            <p class="card-subtitle">Enter the 6 features expected by the trained model</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Example Sample Buttons (populates inputs only) -->
+                <div class="presets-box">
+                    <span class="presets-title">Populate Example Inputs:</span>
+                    <div class="presets-buttons">
+                        <button type="button" class="btn-preset" id="btn-preset-1">Example 1</button>
+                        <button type="button" class="btn-preset" id="btn-preset-2">Example 2</button>
+                        <button type="button" class="btn-preset" id="btn-preset-3">Example 3</button>
+                        <button type="button" class="btn-preset btn-preset-clear" id="btn-preset-reset">Reset</button>
+                    </div>
+                </div>
+
+                <form id="prediction-form" novalidate>
+                    <div class="form-grid">
+                        
+                        <!-- Machine Type -->
+                        <div class="form-group">
+                            <label for="type">Machine Type <span class="req">*</span></label>
+                            <select id="type" name="type" required>
+                                <option value="L">L (Low Quality / High Volume)</option>
+                                <option value="M">M (Medium Quality)</option>
+                                <option value="H">H (High Quality)</option>
+                            </select>
+                            <span class="field-hint">Type variant: L (50%), M (30%), H (20%)</span>
+                        </div>
+
+                        <!-- Air Temperature -->
+                        <div class="form-group">
+                            <label for="air_temperature">Air Temperature (K) <span class="req">*</span></label>
+                            <input type="number" id="air_temperature" name="air_temperature" step="0.1" min="250.0" max="350.0" value="298.1" required>
+                            <span class="field-hint">Operating range: 295.0 – 305.0 K</span>
+                        </div>
+
+                        <!-- Process Temperature -->
+                        <div class="form-group">
+                            <label for="process_temperature">Process Temperature (K) <span class="req">*</span></label>
+                            <input type="number" id="process_temperature" name="process_temperature" step="0.1" min="250.0" max="400.0" value="308.6" required>
+                            <span class="field-hint">Operating range: 305.0 – 315.0 K</span>
+                        </div>
+
+                        <!-- Rotational Speed -->
+                        <div class="form-group">
+                            <label for="rotational_speed">Rotational Speed (rpm) <span class="req">*</span></label>
+                            <input type="number" id="rotational_speed" name="rotational_speed" step="1" min="0" max="5000" value="1500" required>
+                            <span class="field-hint">Operating range: 1100 – 2900 rpm</span>
+                        </div>
+
+                        <!-- Torque -->
+                        <div class="form-group">
+                            <label for="torque">Torque (Nm) <span class="req">*</span></label>
+                            <input type="number" id="torque" name="torque" step="0.1" min="0.0" max="150.0" value="40.0" required>
+                            <span class="field-hint">Operating range: 3.0 – 80.0 Nm</span>
+                        </div>
+
+                        <!-- Tool Wear -->
+                        <div class="form-group">
+                            <label for="tool_wear">Tool Wear (min) <span class="req">*</span></label>
+                            <input type="number" id="tool_wear" name="tool_wear" step="1" min="0" max="350" value="100" required>
+                            <span class="field-hint">Tool usage time: 0 – 260 min</span>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit" id="predict-btn">
+                            <span class="btn-icon">⚡</span> PREDICT FAILURE
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right Card: Prediction Result -->
+            <div class="card result-card" id="result-card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-icon">📊</span>
+                        <div>
+                            <h2>Prediction Result</h2>
+                            <p class="card-subtitle">Live model inference output</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Placeholder state before first prediction -->
+                <div class="result-placeholder" id="result-placeholder">
+                    <div class="placeholder-icon">⏳</div>
+                    <h3>Awaiting Parameters</h3>
+                    <p>Enter or adjust the machine operating parameters on the left and click <strong>PREDICT FAILURE</strong> to evaluate failure probability using <code>best_model.pkl</code>.</p>
+                </div>
+
+                <!-- Active Result Display Area -->
+                <div class="result-content" id="result-content" style="display: none;">
+                    
+                    <!-- Outcome Status Banner -->
+                    <div class="status-banner" id="status-banner">
+                        <span class="status-symbol" id="status-symbol">⚠️</span>
+                        <div class="status-text-group">
+                            <span class="status-heading">PREDICTION RESULT</span>
+                            <h3 class="status-title" id="status-title">FAILURE RISK DETECTED</h3>
+                        </div>
+                    </div>
+
+                    <!-- Probability Gauge & Bar -->
+                    <div class="prob-metric-box">
+                        <div class="prob-header">
+                            <span class="prob-label">Failure Probability</span>
+                            <span class="prob-number" id="prob-value">0.00%</span>
+                        </div>
+                        <div class="prob-bar-track">
+                            <div class="prob-bar-fill" id="prob-bar-fill" style="width: 0%;"></div>
+                            <div class="threshold-marker" style="left: 40%;" title="Decision Threshold = 0.40">
+                                <span class="marker-label">Threshold (0.40)</span>
+                            </div>
+                        </div>
+                        <div class="prob-footer">
+                            <span>0% (Safe)</span>
+                            <span class="threshold-text">Decision Threshold: 40.0%</span>
+                            <span>100% (Failure)</span>
+                        </div>
+                    </div>
+
+                    <!-- Summary Detail Grid -->
+                    <div class="result-details-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Prediction Status</span>
+                            <span class="detail-val" id="detail-decision">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Model Threshold</span>
+                            <span class="detail-val">0.40 (40.0%)</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Model Source</span>
+                            <span class="detail-val">best_model.pkl</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Classifier</span>
+                            <span class="detail-val">Random Forest</span>
+                        </div>
+                    </div>
+
+                    <!-- Recommendation Box -->
+                    <div class="recommendation-box" id="recommendation-box">
+                        <span class="rec-tag">Recommendation</span>
+                        <p class="rec-text" id="recommendation-text">
+                            -
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- About the Model & Pipeline Architecture -->
+        <section class="card info-section">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <span class="card-icon">🧠</span>
+                    <div>
+                        <h2>About the Model</h2>
+                        <p class="card-subtitle">Model architecture and preprocessing pipeline from the case study</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pipeline-diagram">
+                <div class="pipeline-step">
+                    <div class="step-badge">1. Input Data</div>
+                    <p class="step-title">6 Features</p>
+                    <p class="step-desc">Type, Air Temp, Process Temp, Rotational Speed, Torque, Tool Wear</p>
+                </div>
+                <div class="pipeline-arrow">➔</div>
+                <div class="pipeline-step">
+                    <div class="step-badge">2. Preprocessing</div>
+                    <p class="step-title">ColumnTransformer</p>
+                    <p class="step-desc">OneHotEncoder on Type + StandardScaler on numerical features</p>
+                </div>
+                <div class="pipeline-arrow">➔</div>
+                <div class="pipeline-step">
+                    <div class="step-badge">3. Model</div>
+                    <p class="step-title">Random Forest</p>
+                    <p class="step-desc">Ensemble classifier with balanced class weighting</p>
+                </div>
+                <div class="pipeline-arrow">➔</div>
+                <div class="pipeline-step highlight-step">
+                    <div class="step-badge">4. Decision</div>
+                    <p class="step-title">Threshold 0.40</p>
+                    <p class="step-desc">Probability &ge; 0.40 predicts Failure Risk; &lt; 0.40 predicts No Failure</p>
+                </div>
+            </div>
+
+            <div class="info-text-block">
+                <p>
+                    The machine-learning pipeline is implemented using Scikit-Learn's <code>Pipeline</code> framework with an integrated <code>ColumnTransformer</code>. It preprocesses categorical and numerical inputs before feeding them to the trained <code>RandomForestClassifier</code>. The operating probability threshold of <strong>0.40</strong> was chosen based on threshold analysis to achieve a practical balance between precision (80.36%) and recall (66.18%).
+                </p>
+            </div>
+        </section>
+
+        <!-- Verified Case Study Performance Summary -->
+        <section class="card info-section">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <span class="card-icon">🏆</span>
+                    <div>
+                        <h2>Project Performance Summary</h2>
+                        <p class="card-subtitle">Verified evaluation metrics from the case-study report</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metrics-overview-grid">
+                <div class="metric-card">
+                    <span class="metric-card-label">Accuracy</span>
+                    <span class="metric-card-value">98.30%</span>
+                    <span class="metric-card-sub">Overall classification accuracy</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-card-label">Precision</span>
+                    <span class="metric-card-value">80.36%</span>
+                    <span class="metric-card-sub">Precision at threshold 0.40</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-card-label">Recall</span>
+                    <span class="metric-card-value">66.18%</span>
+                    <span class="metric-card-sub">Recall at threshold 0.40</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-card-label">F1 Score</span>
+                    <span class="metric-card-value">72.58%</span>
+                    <span class="metric-card-sub">F1 score at threshold 0.40</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-card-label">ROC-AUC</span>
+                    <span class="metric-card-value">0.9721</span>
+                    <span class="metric-card-sub">Area under ROC curve</span>
+                </div>
+            </div>
+
+            <!-- Model Comparison Table -->
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>Accuracy</th>
+                            <th>Precision</th>
+                            <th>Recall</th>
+                            <th>F1 Score</th>
+                            <th>ROC-AUC</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Logistic Regression</td>
+                            <td>96.75%</td>
+                            <td>63.64%</td>
+                            <td>10.29%</td>
+                            <td>17.72%</td>
+                            <td>0.8994</td>
+                        </tr>
+                        <tr>
+                            <td>Decision Tree</td>
+                            <td>97.85%</td>
+                            <td>68.66%</td>
+                            <td>67.65%</td>
+                            <td>68.15%</td>
+                            <td>0.8328</td>
+                        </tr>
+                        <tr>
+                            <td>Random Forest (@ 0.50)</td>
+                            <td>98.15%</td>
+                            <td>89.74%</td>
+                            <td>51.47%</td>
+                            <td>65.42%</td>
+                            <td>0.9721</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td><strong>Random Forest (@ 0.40 - Selected Model)</strong></td>
+                            <td><strong>98.30%</strong></td>
+                            <td><strong>80.36%</strong></td>
+                            <td><strong>66.18%</strong></td>
+                            <td><strong>72.58%</strong></td>
+                            <td><strong>0.9721</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Confusion Matrix Breakdown -->
+            <div class="cm-box">
+                <h3>Confusion Matrix at Selected Threshold (0.40)</h3>
+                <div class="cm-grid">
+                    <div class="cm-cell cm-tn">
+                        <span class="cm-count">1,921</span>
+                        <span class="cm-name">True Negatives (TN)</span>
+                        <span class="cm-sub">Correctly predicted No Failure</span>
+                    </div>
+                    <div class="cm-cell cm-fp">
+                        <span class="cm-count">11</span>
+                        <span class="cm-name">False Positives (FP)</span>
+                        <span class="cm-sub">False alarms</span>
+                    </div>
+                    <div class="cm-cell cm-fn">
+                        <span class="cm-count">23</span>
+                        <span class="cm-name">False Negatives (FN)</span>
+                        <span class="cm-sub">Missed failures</span>
+                    </div>
+                    <div class="cm-cell cm-tp">
+                        <span class="cm-count">45</span>
+                        <span class="cm-name">True Positives (TP)</span>
+                        <span class="cm-sub">Correctly detected Failures</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feature Importance Section -->
+        <section class="card info-section">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <span class="card-icon">📈</span>
+                    <div>
+                        <h2>Feature Importance Analysis</h2>
+                        <p class="card-subtitle">Relative feature contributions from the Random Forest model</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fi-layout">
+                <div class="fi-bars-list">
+                    {% for item in data.feature_importances %}
+                    <div class="fi-item">
+                        <div class="fi-labels">
+                            <span class="fi-name">{{ item.name }}</span>
+                            <span class="fi-val">{{ item.percentage }} ({{ item.importance }})</span>
+                        </div>
+                        <div class="fi-bar-bg">
+                            <div class="fi-bar-fill" style="width: {{ item.importance * 100 * 2.8 }}%;"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="fi-summary-box">
+                    <h4>Key Findings from Case Study</h4>
+                    <ul>
+                        <li><strong>Torque (31.60%)</strong> is the single most important variable in predicting machine failure.</li>
+                        <li><strong>Rotational Speed (23.61%)</strong> is the second most important feature.</li>
+                        <li><strong>Tool Wear (16.73%)</strong> represents mechanical degradation over operating time.</li>
+                        <li><strong>Air &amp; Process Temperature (25.61% combined)</strong> provide thermal context for heat dissipation.</li>
+                        <li><strong>Machine Type (L/M/H) (2.45% combined)</strong> accounts for equipment quality category.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Case Study Visualizations Gallery -->
+        <section class="card info-section">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <span class="card-icon">🖼️</span>
+                    <div>
+                        <h2>Case Study Visualizations</h2>
+                        <p class="card-subtitle">Visualizations from the case-study documentation</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gallery-grid">
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/fig_7_1_model_comparison.png') }}" alt="Model Comparison Chart" loading="lazy">
+                    <span class="fig-caption">Figure 7.1: Model Comparison (Accuracy, Precision, Recall, F1, ROC-AUC)</span>
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/fig_8_1_threshold_analysis.png') }}" alt="Threshold Analysis Chart" loading="lazy">
+                    <span class="fig-caption">Figure 8.1: Random Forest Performance across Thresholds</span>
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/fig_9_1_confusion_matrix.png') }}" alt="Confusion Matrix" loading="lazy">
+                    <span class="fig-caption">Figure 9.1: Random Forest Confusion Matrix (Threshold = 0.40)</span>
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/fig_10_1_feature_importance.png') }}" alt="Feature Importance Chart" loading="lazy">
+                    <span class="fig-caption">Figure 10.1: Random Forest Feature Importances</span>
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/fig_11_1_roc_curve.png') }}" alt="ROC Curve" loading="lazy">
+                    <span class="fig-caption">Figure 11.1: Random Forest ROC Curve (AUC = 0.9721)</span>
+                </div>
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='images/fig_5_5_correlation_heatmap.png') }}" alt="Correlation Heatmap" loading="lazy">
+                    <span class="fig-caption">Figure 5.5: Correlation Heatmap of Operating Features</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-container">
+            <p class="footer-title">Industrial Equipment Failure &amp; Maintenance Profiler</p>
+            <p class="footer-meta">
+                Academic Case Study Demonstration Prototype &bull; Student: [Student Name] &bull; Roll No: [Roll Number] &bull; IBM Internship ID: [Internship ID]
+            </p>
+            <p class="footer-sub">Backend: Python + Flask &bull; Model: Scikit-Learn (1.6.1) Pipeline &bull; Frontend: HTML5 / CSS3 / JavaScript</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
